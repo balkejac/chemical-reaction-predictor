@@ -219,30 +219,37 @@ def navigation_buttons():
 
 
 def result_content(result: ReactionResult):
-    """Creates the content shared by the results and detail pages."""
+    """Creates clearly grouped content shared by the results and detail pages."""
     content = [
         Header("Reaction Results"),
+
+        Header("Reaction Information"),
         "Reactants: " + result.reactant_1 + " and " + result.reactant_2,
         "Starting amounts: " + format(result.amount_1, ".4f") + " mol of "
         + result.reactant_1 + " and " + format(result.amount_2, ".4f")
         + " mol of " + result.reactant_2,
         "Reaction type: " + result.reaction_type,
         "Balanced equation: " + result.balanced_equation,
-        "Predicted products:"
+
+        Header("Predicted Products")
     ]
 
     for product in result.products:
         content.append("- " + product)
 
-    content.append("Limiting reactant: " + result.limiting_reactant)
-    content.append(
+    content.extend([
+        Header("Limiting Reactant"),
+        result.limiting_reactant,
+        Header("Theoretical Yield"),
         "Theoretical yield of " + result.products[0].split(":")[0]
-        + ": " + format(result.theoretical_yield, ".4f") + " mol"
-    )
-    content.append("Remaining reactants:")
+        + ": " + format(result.theoretical_yield, ".4f") + " mol",
+        Header("Remaining Reactants")
+    ])
+
     for reactant in result.remaining_reactants:
         content.append("- " + reactant)
 
+    content.append(Header("Heat Information"))
     if result.heat_released is None:
         content.append("Heat information: Not available in this program's reaction database.")
     elif result.heat_released >= 0:
@@ -250,10 +257,11 @@ def result_content(result: ReactionResult):
     else:
         content.append("Heat absorbed: " + format(abs(result.heat_released), ".2f") + " kJ")
 
-    content.append(
-        "Note: These are theoretical calculations for supported reactions. "
+    content.extend([
+        Header("Additional Note"),
+        "These are theoretical calculations for supported reactions. "
         "They do not replace lab instructions or safety procedures."
-    )
+    ])
     return content
 
 
@@ -283,6 +291,8 @@ def input_page(state: State) -> Page:
     content = [
         Header("Enter Your Reactants"),
         "Enter the chemical formulas exactly as shown in the Learn page.",
+        Header("IMPORTANT: Do NOT balance the equation"),
+        "Enter only the chemical formulas for the two reactants. Do not include coefficients or balance the equation. The program will display the balanced equation in your results.",
         "First reactant formula:",
         TextBox("reactant_1", state.reactant_1),
         "First reactant amount (moles):",
